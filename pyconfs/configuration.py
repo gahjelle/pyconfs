@@ -397,12 +397,13 @@ class Configuration(UserDict, IsConfiguration):
             return writers.as_str(format, config=self.as_dict(), **writer_args)
 
         lines = [] if self.name is None or skip_header else [f"[{self.name}]"]
-        for key, value in self.data.items():
+        # Once a TOML table starts, subsequent entries belong to that table.
+        for key, value in self.entries:
+            lines.append(f"{key:<{key_width}} = {_repr_toml(value)}")
+        for value in self.data.values():
             if isinstance(value, IsConfiguration):
                 value_str = value.as_str(indent=indent, key_width=key_width)
                 lines.append("\n" + textwrap.indent(value_str, " " * indent))
-            else:
-                lines.append(f"{key:<{key_width}} = {_repr_toml(value)}")
         return "\n".join(lines)
 
     def as_file(

@@ -117,6 +117,16 @@ def test_toml_roundtrip(cfg):
     assert roundtripped.as_dict() == cfg.as_dict()
 
 
+def test_toml_pretty_print_nested_entries():
+    """Entries after a child table still belong to the parent table."""
+    data = {"a": {"b": {"c": 3}, "d": 4}, "e": 5}
+    cfg = Configuration.from_dict(data)
+
+    pretty = cfg.as_str(format="toml", pretty_print=True)
+
+    assert Configuration.from_str(pretty, format="toml").as_dict() == data
+
+
 def test_toml_handle_int_key_gracefully(cfg_with_int_key):
     """Test that TOML format handles int keys gracefully"""
     roundtripped = Configuration.from_str(
